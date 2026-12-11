@@ -1,0 +1,41 @@
+name: KPMG Cloud Baseline Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  baseline-validation:
+    name: Validate Cloud Baseline
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          pip install pyyaml
+
+      - name: Validate Baseline YAML
+        run: |
+          python scripts/validate_baseline.py controls/kpmg-cloud-baseline.yml
+
+      - name: Run Control Checks
+        run: |
+          python scripts/run_checks.py controls/kpmg-cloud-baseline.yml
+
+      - name: Publish Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-report
+          path: reports/
